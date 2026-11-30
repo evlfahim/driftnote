@@ -2,17 +2,19 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanVault, buildTaskView, buildReviewQueue, findOverdueTasks, archiveNote, DEFAULT_STALENESS } from '../core/index.js';
+import { scanVault, buildTaskView, buildReviewQueue, archiveNote, loadConfig, resolveVault, archiveDirFor, DEFAULT_STALENESS } from '../core/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-export function createApp(vaultDir: string) {
+export function createApp(vaultDir: string, configOverride?: import('../core/index.js').DriftNoteConfig) {
+  const loaded = loadConfig(vaultDir);
+  const config = configOverride ?? loaded.config;
   const app = express();
   app.use(express.json());
 
   app.get('/api/queue', (req, res) => {
-    const staleDays = Number(req.query.staleDays) || DEFAULT_STALENESS.staleDays;
-    const overdueDays = Number(req.query.overdueDays) || DEFAULT_STALENESS.overdueDays;
+    const staleDays = Number(req.query.staleDays) || config.staleDays;
+    const overdueDays = Number(req.query.overdueDays) || config.overdueDays;
     const notes = scanVault(vaultDir);
     const queue = buildReviewQueue(notes, { staleDays, overdueDays });
     res.json({
@@ -41,7 +43,8 @@ export function createApp(vaultDir: string) {
     const { path, mode } = req.body ?? {};
     if (!path || typeof path !== 'string') return res.status(400).json({ error: 'path required' });
     try {
-      const result = archiveNote(path, { mode: mode === 'frontmatter' ? 'frontmatter' : 'move' });
+      const m = mode === 'frontmatter' ? 'frontmatter' : config.archiveMode;
+      const result = archiveNote(path, { mode: m, archiveDir: m === 'move' ? archiveDirFor(vaultDir, config) : undefined });
       res.json(result);
     } catch (err) {
       res.status(500).json({ error: String(err) });
@@ -60,7 +63,9 @@ export function createApp(vaultDir: string) {
 // Run directly
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]);
 if (isMain) {
-  const vault = process.env.DRIFTNOTE_VAULT || process.argv[2] || process.cwd();
+  const vaultArg = process.env.DRIFTNOTE_VAULT || process.argv[2];
+  const loaded = loadConfig(vaultArg ?? process.cwd());
+  const vault = vaultArg ? resolve(vaultArg) : resolveVault(loaded);
   const port = Number(process.env.PORT || 3847);
   createApp(vault).listen(port, () => {
     console.log(`DriftNote web UI on http://127.0.0.1:${port} (vault: ${vault})`);

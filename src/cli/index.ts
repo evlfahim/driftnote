@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
+import { resolve } from 'node:path';
 import {
   CORE_VERSION,
   scanVault,
   buildReviewQueue,
   archiveNote,
-  findOverdueTasks,
-  daysSince,
   buildTaskView,
-  type StalenessConfig,
+  loadConfig,
+  resolveVault,
+  archiveDirFor,
+  type DriftNoteConfig,
+  type LoadedConfig,
 } from '../core/index.js';
 
 const program = new Command();
@@ -18,23 +21,33 @@ program
   .description('Local-first note/task bridge: surface stale notes and tasks')
   .version(CORE_VERSION);
 
-function stalenessFrom(opts: { staleDays?: string; overdueDays?: string }): StalenessConfig {
+function loadContext(vaultArg?: string): { config: DriftNoteConfig; vault: string; loaded: LoadedConfig } {
+  const loaded = loadConfig(vaultArg ?? process.cwd());
+  const vault = vaultArg ? resolve(vaultArg) : resolveVault(loaded);
+  // If vault arg given, also try config inside the vault
+  const vaultConfig = loadConfig(vault);
+  const config = vaultConfig.path ? vaultConfig.config : loaded.config;
+  return { config, vault, loaded: vaultConfig };
+}
+
+function stalenessFrom(opts: { staleDays?: string; overdueDays?: string }, config: DriftNoteConfig) {
   return {
-    staleDays: opts.staleDays !== undefined ? Number(opts.staleDays) : 30,
-    overdueDays: opts.overdueDays !== undefined ? Number(opts.overdueDays) : 0,
+    staleDays: opts.staleDays !== undefined ? Number(opts.staleDays) : config.staleDays,
+    overdueDays: opts.overdueDays !== undefined ? Number(opts.overdueDays) : config.overdueDays,
   };
 }
 
 program
   .command('scan')
   .description('Scan a vault and print the review queue')
-  .argument('<vault>', 'path to vault folder')
-  .option('--stale-days <n>', 'days before a note is stale', '30')
-  .option('--overdue-days <n>', 'days past due before a task is overdue', '0')
+  .argument('[vault]', 'path to vault folder (or use .driftnote.json)')
+  .option('--stale-days <n>', 'days before a note is stale')
+  .option('--overdue-days <n>', 'days past due before a task is overdue')
   .option('--json', 'output JSON')
-  .action((vault: string, opts: { staleDays: string; overdueDays: string; json?: boolean }) => {
+  .action((vaultArg: string | undefined, opts: { staleDays?: string; overdueDays?: string; json?: boolean }) => {
+    const { config, vault } = loadContext(vaultArg);
     const notes = scanVault(vault);
-    const queue = buildReviewQueue(notes, stalenessFrom(opts));
+    const queue = buildReviewQueue(notes, stalenessFrom(opts, config));
     if (opts.json) {
       console.log(JSON.stringify(queue.map(r => ({
         path: r.note.path,
@@ -60,9 +73,10 @@ program
 program
   .command('list')
   .description('List open tasks across the vault, grouped by urgency')
-  .argument('<vault>', 'path to vault folder')
+  .argument('[vault]', 'path to vault folder (or use .driftnote.json)')
   .option('--json', 'output JSON')
-  .action((vault: string, opts: { json?: boolean }) => {
+  .action((vaultArg: string | undefined, opts: { json?: boolean }) => {
+    const { vault } = loadContext(vaultArg);
     const notes = scanVault(vault);
     const view = buildTaskView(notes);
     if (opts.json) { console.log(JSON.stringify(view, null, 2)); return; }
@@ -81,11 +95,13 @@ program
   .command('archive')
   .description('Archive a note (move to archive/ or set status: archived)')
   .argument('<file>', 'path to note file')
-  .option('--mode <mode>', 'move | frontmatter', 'move')
+  .option('--mode <mode>', 'move | frontmatter')
   .option('--archive-dir <dir>', 'target archive folder (move mode)')
-  .action((file: string, opts: { mode: string; archiveDir?: string }) => {
-    const mode = opts.mode === 'frontmatter' ? 'frontmatter' : 'move';
-    const result = archiveNote(file, { mode, archiveDir: opts.archiveDir });
+  .action((file: string, opts: { mode?: string; archiveDir?: string }) => {
+    const { config, vault } = loadContext(undefined);
+    const mode = (opts.mode ?? config.archiveMode) === 'frontmatter' ? 'frontmatter' : 'move';
+    const archiveDir = opts.archiveDir ?? archiveDirFor(vault, config);
+    const result = archiveNote(file, { mode, archiveDir: mode === 'move' ? archiveDir : undefined });
     if (result.alreadyArchived) {
       console.log(`Already archived: ${file}`);
       return;
