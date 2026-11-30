@@ -1,0 +1,8 @@
+{
+  "id": "driftnote",
+  "name": "DriftNote",
+  "version": "0.1.0",
+  "description": "Local-first note/task bridge: surface stale notes and overdue tasks in a review queue with one-click archive.",
+  "author": "DriftNote",
+  "isDesktopOnly": true
+}

@@ -13,7 +13,8 @@
     "dev:web": "vite",
     "typecheck": "tsc --noEmit",
     "build:web": "vite build",
-    "start:web": "node dist/web/server.js"
+    "start:web": "node dist/web/server.js",
+    "build:plugin": "cd obsidian-plugin && npx tsc -p tsconfig.json && node build.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -21,6 +22,8 @@
   "devDependencies": {
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.14.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"

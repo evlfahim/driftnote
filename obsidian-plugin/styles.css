@@ -1,0 +1,7 @@
+.driftnote-queue-item { padding: 8px 0; border-bottom: 1px solid var(--background-modifier-border); }
+.driftnote-queue-item:last-child { border-bottom: none; }
+.driftnote-title { font-weight: 600; cursor: pointer; }
+.driftnote-meta { font-size: 0.8em; color: var(--text-muted); margin: 2px 0; }
+.driftnote-tags { font-size: 0.75em; color: var(--text-accent); }
+.driftnote-archive-btn { font-size: 0.75em; margin-top: 4px; }
+.driftnote-empty { color: var(--text-muted); padding: 12px 4px; text-align: center; }
