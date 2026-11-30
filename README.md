@@ -1,10 +1,22 @@
 # DriftNote
 
-Local-first note/task bridge that turns stale notes into a review queue with one-click archive.
+**Local-first note/task bridge that turns stale notes into a review queue with one-click archive.**
 
-DriftNote scans a folder of Markdown notes, parses frontmatter, tasks (`- [ ]`) and last-modified dates, and surfaces what needs attention: stale notes and overdue tasks. It works as a CLI, a local web UI, and an Obsidian plugin — all sharing the same framework-agnostic core.
+DriftNote scans a folder of Markdown notes, parses frontmatter, tasks (`- [ ]`) and last-modified dates, and surfaces what needs attention — stale notes and overdue tasks — in a review queue you can clear with one click. It works as a CLI, a local web UI, and an Obsidian plugin, all sharing the same framework-agnostic core. No accounts, no network, no paid services. Plain Markdown on disk.
 
-No accounts, no network, no paid services. Plain Markdown on disk.
+## Why DriftNote?
+
+Plain note apps store notes but never tell you what needs attention. DriftNote closes the loop.
+
+| | Plain note apps (ZenNotes, Beaver-Notes, Quiet-MD) | NoteGen | massCode | **DriftNote** |
+| --- | --- | --- | --- | --- |
+| Stores Markdown notes | ✅ | ✅ | ✅ | ✅ |
+| Surfaces stale / unreviewed notes | ❌ | ❌ | ❌ | ✅ |
+| Tracks overdue tasks | ❌ | ❌ | ❌ | ✅ |
+| Review queue with one-click archive | ❌ | ❌ | ❌ | ✅ |
+| Local-first, no accounts | ✅ | ❌ | ✅ | ✅ |
+| CLI for scripting | ❌ | ❌ | ✅ | ✅ |
+| Obsidian plugin | ❌ | ❌ | ❌ | ✅ |
 
 ## Features
 
@@ -106,6 +118,15 @@ Create a `.driftnote.json` in the vault (or the directory you run commands from)
 
 CLI flags (`--stale-days`, `--overdue-days`, `--mode`, `--archive-dir`) override config values.
 
+## Tests
+
+```bash
+npm test          # run the full vitest suite
+npm run typecheck # typecheck
+```
+
+The suite covers the parser, staleness engine, archive action, config, vault resolution, tasks, CLI/web integration, and a runtime smoke test of the Obsidian plugin entry point (with a mocked `obsidian` runtime — no Obsidian instance required).
+
 ## Obsidian plugin
 
 The plugin lives in `obsidian-plugin/` and imports the same framework-agnostic core (`src/core/`) — no DOM/UI dependencies in the core.
@@ -130,10 +151,6 @@ This typechecks `main.ts` and bundles it with esbuild into `obsidian-plugin/dist
 - **DriftNote: Archive Note** — archives the currently active note
 
 The plugin reads the same `.driftnote.json` config as the CLI/web UI.
-
-### Smoke test
-
-`test/plugin-smoke.test.ts` loads the plugin entry point with a mocked `obsidian` runtime (no Obsidian instance required) and verifies that `onload()` registers the view, ribbon icon and both commands, that the Archive Note command archives the active note into `archive/`, and that the no-active-note path reports a clean notice instead of throwing. Run with `npm test`.
 
 ## Development
 
