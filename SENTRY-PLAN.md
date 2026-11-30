@@ -34,6 +34,6 @@ Core logic lives in a framework-agnostic TypeScript package (parser, staleness e
 - [x] 6. Build local web UI (Vite + small server) showing review queue with age, tags, tasks and one-click archive button
 - [x] 7. Add task view: open tasks grouped by due date/urgency across scanned notes
 - [x] 8. Add config file (.driftnote.json) for vault path, thresholds, archive folder
-- [ ] 9. Write integration test: fixture vault -> scan -> queue -> archive -> verify file moved
+- [x] 9. Write integration test: fixture vault -> scan -> queue -> archive -> verify file moved
 - [ ] 10. Add Obsidian plugin skeleton (manifest, main.ts) importing the core package, with Review Queue sidebar and archive command
 - [ ] 11. Write README: install, run CLI/web, configure, and how to build/install the Obsidian plugin
