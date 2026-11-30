@@ -1,5 +1,5 @@
 import matter from 'gray-matter';
-import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, statSync, copyFileSync, unlinkSync } from 'node:fs';
 import { dirname, join, basename } from 'node:path';
 
 export type ArchiveMode = 'move' | 'frontmatter';
@@ -52,7 +52,16 @@ export function archiveNote(filePath: string, options: ArchiveOptions = {}): Arc
   mkdirSync(dir, { recursive: true });
   const filename = basename(filePath);
   const target = uniqueTarget(dir, filename);
-  renameSync(filePath, target);
+  try {
+    renameSync(filePath, target);
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'EXDEV') {
+      copyFileSync(filePath, target);
+      unlinkSync(filePath);
+    } else {
+      throw err;
+    }
+  }
   // also mark status archived in frontmatter for consistency
   const raw2 = readFileSync(target, 'utf8');
   const p2 = matter(raw2);

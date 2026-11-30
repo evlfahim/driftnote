@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
 import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
 import {
   CORE_VERSION,
   scanVault,
@@ -10,8 +11,10 @@ import {
   loadConfig,
   resolveVault,
   archiveDirFor,
+  findVaultForFile,
   type DriftNoteConfig,
   type LoadedConfig,
+  DEFAULT_CONFIG,
 } from '../core/index.js';
 
 const program = new Command();
@@ -97,16 +100,37 @@ program
   .argument('<file>', 'path to note file')
   .option('--mode <mode>', 'move | frontmatter')
   .option('--archive-dir <dir>', 'target archive folder (move mode)')
-  .action((file: string, opts: { mode?: string; archiveDir?: string }) => {
-    const { config, vault } = loadContext(undefined);
-    const mode = (opts.mode ?? config.archiveMode) === 'frontmatter' ? 'frontmatter' : 'move';
-    const archiveDir = opts.archiveDir ?? archiveDirFor(vault, config);
-    const result = archiveNote(file, { mode, archiveDir: mode === 'move' ? archiveDir : undefined });
-    if (result.alreadyArchived) {
-      console.log(`Already archived: ${file}`);
-      return;
+  .option('--vault <path>', 'vault folder (default: resolved from the note file location)')
+  .action((file: string, opts: { mode?: string; archiveDir?: string; vault?: string }) => {
+    try {
+      const abs = resolve(file);
+      if (!existsSync(abs)) {
+        console.error(`Error: note file not found: ${file}`);
+        process.exit(1);
+      }
+      let vault: string;
+      let config: DriftNoteConfig;
+      if (opts.vault) {
+        vault = resolve(opts.vault);
+        const vc = loadConfig(vault);
+        config = vc.path ? vc.config : { ...DEFAULT_CONFIG };
+      } else {
+        const found = findVaultForFile(abs);
+        vault = found.vault;
+        config = found.config;
+      }
+      const mode = (opts.mode ?? config.archiveMode) === 'frontmatter' ? 'frontmatter' : 'move';
+      const archiveDir = opts.archiveDir ?? archiveDirFor(vault, config);
+      const result = archiveNote(abs, { mode, archiveDir: mode === 'move' ? archiveDir : undefined });
+      if (result.alreadyArchived) {
+        console.log(`Already archived: ${file}`);
+        return;
+      }
+      console.log(`Archived: ${file} -> ${result.path}`);
+    } catch (err) {
+      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+      process.exit(1);
     }
-    console.log(`Archived: ${file} -> ${result.path}`);
   });
 
 program.parseAsync(process.argv).catch(err => {

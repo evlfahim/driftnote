@@ -1,5 +1,5 @@
 import { readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { relative } from 'node:path';
 import { parseNote, type ParsedNote } from './parser.js';
 
 export interface ScanOptions {
@@ -37,4 +37,29 @@ export function scanVault(dir: string, options: ScanOptions = {}): ParsedNote[] 
 
 export function relativeToVault(vaultDir: string, filePath: string): string {
   return relative(vaultDir, filePath);
+}
+
+import { existsSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { loadConfig, resolveVault, DEFAULT_CONFIG, CONFIG_FILENAME, type DriftNoteConfig, type LoadedConfig } from './config.js';
+
+/**
+ * Resolve the vault for a note file: walk up from the file's directory looking
+ * for a .driftnote.json; if found, use its vault (or config dir). Otherwise
+ * fall back to the file's parent directory as the vault root.
+ */
+export function findVaultForFile(filePath: string): { vault: string; config: DriftNoteConfig; loaded?: LoadedConfig } {
+  const abs = resolve(filePath);
+  let dir = dirname(abs);
+  for (;;) {
+    if (existsSync(join(dir, CONFIG_FILENAME))) {
+      const loaded = loadConfig(dir);
+      return { vault: resolveVault(loaded), config: loaded.config, loaded };
+    }
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  const parent = dirname(abs);
+  return { vault: parent, config: { ...DEFAULT_CONFIG } };
 }
