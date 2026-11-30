@@ -1,0 +1,1 @@
+- 2026-11-30 15:01 Step 1 done: Set up npm project for DriftNote: package.json (type: module, bin driftnote, scripts build/test/dev:web/typecheck), tsconfig.json (ES2022, NodeNext, strict, outDir dist, declaration), vitest.config.ts, src/core + src/cli + src/web layout with scaffold files, smoke test. Verified: npm run build and npm test both pass.
