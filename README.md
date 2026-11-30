@@ -131,6 +131,10 @@ This typechecks `main.ts` and bundles it with esbuild into `obsidian-plugin/dist
 
 The plugin reads the same `.driftnote.json` config as the CLI/web UI.
 
+### Smoke test
+
+`test/plugin-smoke.test.ts` loads the plugin entry point with a mocked `obsidian` runtime (no Obsidian instance required) and verifies that `onload()` registers the view, ribbon icon and both commands, that the Archive Note command archives the active note into `archive/`, and that the no-active-note path reports a clean notice instead of throwing. Run with `npm test`.
+
 ## Development
 
 ```bash
