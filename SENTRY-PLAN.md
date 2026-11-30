@@ -26,7 +26,7 @@ TypeScript/Node (CLI + local web UI via a small Express/Vite server), plain Mark
 Core logic lives in a framework-agnostic TypeScript package (parser, staleness engine, archive action) with no DOM/UI dependencies; the Obsidian plugin is a thin wrapper that imports the same core and adds a sidebar review queue plus commands (DriftNote: Review Queue, DriftNote: Archive Note).
 
 ## Steps
-- [ ] 1. Set up npm project with TypeScript, vitest, and a src/core + src/cli + src/web layout
+- [x] 1. Set up npm project with TypeScript, vitest, and a src/core + src/cli + src/web layout
 - [ ] 2. Implement Markdown parser: frontmatter (gray-matter), task list extraction, file metadata (mtime, tags)
 - [ ] 3. Implement staleness engine: configurable thresholds, stale-note and overdue-task detection, unit tests
 - [ ] 4. Implement archive action: move file to archive/ or set status: archived, idempotent, unit tests

@@ -1,0 +1,24 @@
+{
+  "name": "driftnote",
+  "version": "0.1.0",
+  "description": "Local-first note/task bridge that turns stale notes into a review queue with one-click archive",
+  "type": "module",
+  "bin": {
+    "driftnote": "./dist/cli/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:web": "vite",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
