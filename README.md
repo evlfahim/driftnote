@@ -40,11 +40,15 @@ npm link
 # Scan a vault and print the review queue
 driftnote scan [path/to/vault]
 
-# JSON output
+# JSON output (includes status and mtime per note)
 driftnote scan [path/to/vault] --json
 
 # Override thresholds
 driftnote scan [path/to/vault] --stale-days 14 --overdue-days 3
+
+# Use --vault to override the positional arg / .driftnote.json
+driftnote scan --vault /path/to/vault
+driftnote list --vault /path/to/vault --json
 
 # List open tasks grouped by urgency
 driftnote list [path/to/vault]
@@ -52,6 +56,7 @@ driftnote list [path/to/vault] --json
 
 # Archive a note (move to archive/ or set status: archived)
 driftnote archive <file>
+driftnote archive <file> --vault /path/to/vault
 driftnote archive <file> --mode frontmatter
 driftnote archive <file> --mode move --archive-dir <dir>
 ```

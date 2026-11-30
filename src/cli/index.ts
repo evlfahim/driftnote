@@ -24,9 +24,10 @@ program
   .description('Local-first note/task bridge: surface stale notes and tasks')
   .version(CORE_VERSION);
 
-function loadContext(vaultArg?: string): { config: DriftNoteConfig; vault: string; loaded: LoadedConfig } {
-  const loaded = loadConfig(vaultArg ?? process.cwd());
-  const vault = vaultArg ? resolve(vaultArg) : resolveVault(loaded);
+function loadContext(vaultArg?: string, vaultFlag?: string): { config: DriftNoteConfig; vault: string; loaded: LoadedConfig } {
+  const vaultOverride = vaultFlag ?? vaultArg;
+  const loaded = loadConfig(vaultOverride ?? process.cwd());
+  const vault = vaultOverride ? resolve(vaultOverride) : resolveVault(loaded);
   // If vault arg given, also try config inside the vault
   const vaultConfig = loadConfig(vault);
   const config = vaultConfig.path ? vaultConfig.config : loaded.config;
@@ -44,17 +45,20 @@ program
   .command('scan')
   .description('Scan a vault and print the review queue')
   .argument('[vault]', 'path to vault folder (or use .driftnote.json)')
+  .option('--vault <path>', 'vault folder (overrides positional arg and .driftnote.json)')
   .option('--stale-days <n>', 'days before a note is stale')
   .option('--overdue-days <n>', 'days past due before a task is overdue')
   .option('--json', 'output JSON')
-  .action((vaultArg: string | undefined, opts: { staleDays?: string; overdueDays?: string; json?: boolean }) => {
-    const { config, vault } = loadContext(vaultArg);
+  .action((vaultArg: string | undefined, opts: { vault?: string; staleDays?: string; overdueDays?: string; json?: boolean }) => {
+    const { config, vault } = loadContext(vaultArg, opts.vault);
     const notes = scanVault(vault);
     const queue = buildReviewQueue(notes, stalenessFrom(opts, config));
     if (opts.json) {
       console.log(JSON.stringify(queue.map(r => ({
         path: r.note.path,
         title: r.note.title,
+        status: r.note.frontmatter.status ?? null,
+        mtime: r.note.mtime.toISOString(),
         ageDays: r.ageDays,
         stale: r.stale,
         tags: r.note.tags,
@@ -77,9 +81,10 @@ program
   .command('list')
   .description('List open tasks across the vault, grouped by urgency')
   .argument('[vault]', 'path to vault folder (or use .driftnote.json)')
+  .option('--vault <path>', 'vault folder (overrides positional arg and .driftnote.json)')
   .option('--json', 'output JSON')
-  .action((vaultArg: string | undefined, opts: { json?: boolean }) => {
-    const { vault } = loadContext(vaultArg);
+  .action((vaultArg: string | undefined, opts: { vault?: string; json?: boolean }) => {
+    const { vault } = loadContext(vaultArg, opts.vault);
     const notes = scanVault(vault);
     const view = buildTaskView(notes);
     if (opts.json) { console.log(JSON.stringify(view, null, 2)); return; }

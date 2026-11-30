@@ -38,6 +38,6 @@ Core logic lives in a framework-agnostic TypeScript package (parser, staleness e
 - [x] 10. Add Obsidian plugin skeleton (manifest, main.ts) importing the core package, with Review Queue sidebar and archive command
 - [x] 11. Write README: install, run CLI/web, configure, and how to build/install the Obsidian plugin
 - [x] 12. Resolve vault from the note file's location (or a --vault flag) in `driftnote archive` and handle cross-device moves with copy+unlink fallback plus a clean error message
-- [ ] 13. Add --vault flag to CLI commands and include status/mtime in JSON scan output
+- [x] 13. Add --vault flag to CLI commands and include status/mtime in JSON scan output
 - [ ] 14. Make web server readiness explicit (e.g. listen-then-serve or a health endpoint) so first requests don't 404
 - [ ] 15. Runtime-test the Obsidian plugin skeleton in a real vault or add a smoke test for the plugin entry point
