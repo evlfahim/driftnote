@@ -78,4 +78,20 @@ function renderTasks(view: { groups: TaskGroup[]; total: number }) {
 
 refreshBtn.addEventListener('click', load);
 staleDaysInput.addEventListener('change', load);
-load();
+
+// Wait for the server to report ready before loading data, so first paint
+// doesn't race a still-starting server.
+async function waitForReady(timeoutMs = 10000): Promise<void> {
+  const start = Date.now();
+  for (;;) {
+    try {
+      const res = await fetch('/api/health');
+      if (res.ok) return;
+    } catch { /* not up yet */ }
+    if (Date.now() - start > timeoutMs) throw new Error('server did not become ready');
+    await new Promise(r => setTimeout(r, 150));
+  }
+}
+waitForReady().then(load).catch(err => {
+  queueEl.innerHTML = `<h2>Review queue</h2><div class="error">Server not ready: ${esc(String(err))}</div>`;
+});

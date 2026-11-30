@@ -74,6 +74,8 @@ DRIFTNOTE_VAULT=/path/to/vault npm run start:web
 
 Then open http://127.0.0.1:3847 (set `PORT` to change the port). The UI shows the review queue (age, tags, open/overdue tasks) with one-click archive buttons, plus a grouped task view.
 
+The server only logs "ready" after it is actually listening, and exposes `GET /api/health` (returns `{ status: 'ok', vault, uptime, timestamp }`) so clients and tests can wait for readiness before hitting `/api/queue` or `/api/tasks`. The frontend also polls `/api/health` before loading data.
+
 For development with hot reload:
 
 ```bash
