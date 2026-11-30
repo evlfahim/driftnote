@@ -31,7 +31,7 @@ Core logic lives in a framework-agnostic TypeScript package (parser, staleness e
 - [x] 3. Implement staleness engine: configurable thresholds, stale-note and overdue-task detection, unit tests
 - [x] 4. Implement archive action: move file to archive/ or set status: archived, idempotent, unit tests
 - [x] 5. Build CLI (driftnote scan/list/archive) with commander and wire to core
-- [ ] 6. Build local web UI (Vite + small server) showing review queue with age, tags, tasks and one-click archive button
+- [x] 6. Build local web UI (Vite + small server) showing review queue with age, tags, tasks and one-click archive button
 - [ ] 7. Add task view: open tasks grouped by due date/urgency across scanned notes
 - [ ] 8. Add config file (.driftnote.json) for vault path, thresholds, archive folder
 - [ ] 9. Write integration test: fixture vault -> scan -> queue -> archive -> verify file moved
