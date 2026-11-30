@@ -2,7 +2,7 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanVault, buildReviewQueue, findOverdueTasks, archiveNote, DEFAULT_STALENESS } from '../core/index.js';
+import { scanVault, buildTaskView, buildReviewQueue, findOverdueTasks, archiveNote, DEFAULT_STALENESS } from '../core/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -33,14 +33,8 @@ export function createApp(vaultDir: string) {
 
   app.get('/api/tasks', (req, res) => {
     const notes = scanVault(vaultDir);
-    const tasks = [];
-    for (const n of notes) {
-      for (const t of n.tasks) {
-        if (t.checked) continue;
-        tasks.push({ path: n.path, title: n.title, text: t.text, dueDate: t.dueDate, line: t.line });
-      }
-    }
-    res.json({ tasks });
+    const view = buildTaskView(notes);
+    res.json(view);
   });
 
   app.post('/api/archive', (req, res) => {

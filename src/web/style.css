@@ -18,3 +18,7 @@ h2 { font-size: 1.1rem; border-bottom: 1px solid #262a33; padding-bottom: 0.4rem
 .actions { margin-top: 0.5rem; display: flex; gap: 0.5rem; }
 .empty { color: #6b7280; padding: 2rem; text-align: center; }
 .error { color: #f87171; }
+.group { font-size: 0.95rem; margin: 1rem 0 0.3rem; color: #93c5fd; }
+.count { background: #243044; color: #93c5fd; border-radius: 999px; padding: 0.05rem 0.5rem; font-size: 0.7rem; margin-left: 0.3rem; }
+.badge { background: #1f2937; color: #d1d5db; border-radius: 4px; padding: 0.05rem 0.4rem; font-size: 0.7rem; margin-left: 0.3rem; }
+.badge.overdue { background: #3f1d1d; color: #fca5a5; }

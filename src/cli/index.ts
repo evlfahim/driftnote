@@ -7,6 +7,7 @@ import {
   archiveNote,
   findOverdueTasks,
   daysSince,
+  buildTaskView,
   type StalenessConfig,
 } from '../core/index.js';
 
@@ -63,23 +64,17 @@ program
   .option('--json', 'output JSON')
   .action((vault: string, opts: { json?: boolean }) => {
     const notes = scanVault(vault);
-    const rows: Array<{ note: string; title: string; text: string; dueDate?: string; daysOverdue?: number; checked: boolean }> = [];
-    for (const n of notes) {
-      if (n.frontmatter.status === 'archived') continue;
-      for (const t of n.tasks) {
-        if (t.checked) continue;
-        const overdue = findOverdueTasks(n).find(o => o.task === t);
-        rows.push({ note: n.path, title: n.title, text: t.text, dueDate: t.dueDate, daysOverdue: overdue?.daysOverdue, checked: false });
+    const view = buildTaskView(notes);
+    if (opts.json) { console.log(JSON.stringify(view, null, 2)); return; }
+    if (view.total === 0) { console.log('No open tasks.'); return; }
+    for (const g of view.groups) {
+      console.log(`\n${g.label} (${g.tasks.length})`);
+      for (const t of g.tasks) {
+        const tag = t.urgency === 'overdue' ? `OVERDUE ${t.daysOverdue}d` : (t.dueDate ? `due ${t.dueDate}` : 'no due date');
+        console.log(`  [${tag}] ${t.text}  (${t.title})`);
       }
     }
-    rows.sort((a, b) => (b.daysOverdue ?? -1) - (a.daysOverdue ?? -1));
-    if (opts.json) { console.log(JSON.stringify(rows, null, 2)); return; }
-    if (rows.length === 0) { console.log('No open tasks.'); return; }
-    for (const r of rows) {
-      const tag = r.daysOverdue !== undefined ? `OVERDUE ${r.daysOverdue}d` : (r.dueDate ? `due ${r.dueDate}` : 'no due date');
-      console.log(`[${tag}] ${r.text}  (${r.title})`);
-    }
-    console.log(`\n${rows.length} open task(s).`);
+    console.log(`\n${view.total} open task(s).`);
   });
 
 program

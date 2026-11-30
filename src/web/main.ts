@@ -4,7 +4,8 @@ interface QueueItem {
   openTasks: { text: string; dueDate?: string; line: number }[];
   overdueTasks: { text: string; dueDate: string; daysOverdue: number }[];
 }
-interface TaskRow { path: string; title: string; text: string; dueDate?: string; line: number }
+interface TaskRow { path: string; title: string; text: string; dueDate?: string; line: number; urgency: string; daysUntilDue?: number; daysOverdue?: number }
+interface TaskGroup { urgency: string; label: string; tasks: TaskRow[] }
 
 const queueEl = document.getElementById('queue')!;
 const tasksEl = document.getElementById('tasks')!;
@@ -27,7 +28,7 @@ async function load() {
     const q = await qRes.json();
     const t = await tRes.json();
     renderQueue(q.items ?? []);
-    renderTasks(t.tasks ?? []);
+    renderTasks(t);
   } catch (err) {
     queueEl.innerHTML = `<h2>Review queue</h2><div class="error">Failed to load: ${esc(String(err))}</div>`;
   }
@@ -62,14 +63,17 @@ function renderQueue(items: QueueItem[]) {
   });
 }
 
-function renderTasks(tasks: TaskRow[]) {
-  const withDue = tasks.filter(t => t.dueDate).sort((a, b) => (a.dueDate! < b.dueDate! ? -1 : 1));
-  const noDue = tasks.filter(t => !t.dueDate);
-  const rows = [...withDue, ...noDue].map(t => {
-    const overdue = t.dueDate && t.dueDate < new Date().toISOString().slice(0, 10);
-    return `<div class="task ${overdue ? 'overdue' : ''}">☐ ${esc(t.text)} <span class="meta">— ${esc(t.title)}${t.dueDate ? ` · due ${esc(t.dueDate)}` : ''}</span></div>`;
+function renderTasks(view: { groups: TaskGroup[]; total: number }) {
+  const groups = view.groups ?? [];
+  if (!groups.length) { tasksEl.innerHTML = '<h2>Open tasks</h2><div class="empty">No open tasks.</div>'; return; }
+  const html = groups.map(g => {
+    const rows = g.tasks.map(t => {
+      const tag = t.urgency === 'overdue' ? `<span class="badge overdue">${t.daysOverdue}d overdue</span>` : (t.dueDate ? `<span class="badge">due ${esc(t.dueDate)}</span>` : '<span class="badge">no due date</span>');
+      return `<div class="task ${t.urgency === 'overdue' ? 'overdue' : ''}">☐ ${esc(t.text)} <span class="meta">— ${esc(t.title)}</span> ${tag}</div>`;
+    }).join('');
+    return `<h3 class="group">${esc(g.label)} <span class="count">${g.tasks.length}</span></h3>${rows}`;
   }).join('');
-  tasksEl.innerHTML = `<h2>Open tasks (${tasks.length})</h2>${rows || '<div class="empty">No open tasks.</div>'}`;
+  tasksEl.innerHTML = `<h2>Open tasks (${view.total})</h2>${html}`;
 }
 
 refreshBtn.addEventListener('click', load);
